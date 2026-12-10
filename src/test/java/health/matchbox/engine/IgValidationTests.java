@@ -1,36 +1,23 @@
 package health.matchbox.engine;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URISyntaxException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import org.hl7.fhir.r4.model.OperationOutcome;
-import org.hl7.fhir.r4.model.Resource;
+import ca.uhn.fhir.jpa.packages.loader.*;
+import ch.ahdis.matchbox.engine.*;
+import org.hl7.fhir.r4.model.*;
 import org.hl7.fhir.utilities.FhirPublication;
-import org.hl7.fhir.utilities.FileUtilities;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.npm.NpmPackage;
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
+import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.utilities.npm.*;
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.*;
+import org.junit.jupiter.params.provider.*;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.*;
 
-import ca.uhn.fhir.jpa.packages.loader.PackageLoaderSvc;
-import ch.ahdis.matchbox.engine.MatchboxEngine;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
 
 /**
  * A test bench to load IGs in matchbox-engine and validate all their examples.
@@ -42,7 +29,7 @@ public class IgValidationTests {
 	private static final Logger log = LoggerFactory.getLogger(IgValidationTests.class);
 
 	private static final String EMED = "https://fhir.ch/ig/ch-emed/6.0.0/package.tgz";
-	private static final List<String> IGS = List.of(		
+	private static final List<String> IGS = List.of(
 		"https://fhir.ch/ig/ch-core/6.0.0/package.tgz",
 		"https://hl7.org/fhir/extensions/5.3.0-ballot-tc1/package.tgz",
 		EMED
@@ -55,8 +42,8 @@ public class IgValidationTests {
 		this.engine = this.getEngine();
 		this.engine.initTxCache(System.getProperty("user.dir") + File.separator + "txCache");
 		this.engine.getContext().setCachingAllowed(true);
-		this.engine.addSuppressedError("XHTML_XHTML_Attribute_Illegal",".*");
-		this.engine.addSuppressedError("http://hl7.org/fhir/StructureDefinition/Narrative#txt-1",".*");
+		this.engine.addSuppressedError("XHTML_XHTML_Attribute_Illegal", ".*");
+		this.engine.addSuppressedError("http://hl7.org/fhir/StructureDefinition/Narrative#txt-1", ".*");
 		PackageLoaderSvc loader = new PackageLoaderSvc();
 		for (final String ig : IGS) {
 			InputStream inputStream = new ByteArrayInputStream(loader.loadPackageUrlContents(ig));
@@ -96,7 +83,7 @@ public class IgValidationTests {
 		if (!errors.isEmpty()) {
 			String responseInJson = new org.hl7.fhir.r4.formats.JsonParser().composeString(outcome);
 			String resourceInJson = new org.hl7.fhir.r4.formats.JsonParser().composeString(resource);
-			log.error( "Validation Errors " + "\noutcome:\n" + responseInJson + "\nresource\n" + resourceInJson);
+			log.error("Validation Errors " + "\noutcome:\n" + responseInJson + "\nresource\n" + resourceInJson);
 		}
 		assertTrue(errors.isEmpty());
 	}
@@ -155,11 +142,11 @@ public class IgValidationTests {
 		if (EMED.equals(ig) && !fn.startsWith("Bundle")) {
 			return true;
 		}
-		// https://chat.fhir.org/#narrow/channel/179252-IG-creation/topic/display-warnings.3A.20true.20-.3E.20wrong.20display.20values.3A.20error
-		if (EMED.equals(ig) && fn.startsWith("Bundle-2-6-MedicationPrescription")) {
-			return true;
-		}
-		return false;
+
+		// As of 10/12/2026, the terminology server is not able to validate those resources correctly
+		return EMED.equals(ig) &&
+			(fn.startsWith("Bundle-1-1-MedicationTreatmentPlan") ||
+				fn.startsWith("Bundle-3-2-MedicationDispense"));
 	}
 
 	private static Map<String, byte[]> fetchByPackage(String url, boolean examples) throws Exception {
