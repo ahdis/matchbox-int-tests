@@ -61,8 +61,8 @@ hapi:
       ch-elm:
         name: ch.fhir.ig.ch-elm
         version: 1.16.0
-#        url: https://fhir.ch/ig/ch-elm/package.tgz
-        url: https://build.fhir.org/ig/ahdis/ch-elm/package.tgz
+        # the released version, not the CI build (build.fhir.org), whose version changes with each build
+        url: https://fhir.ch/ig/ch-elm/1.16.0/package.tgz
         # always provide url, otherwise integration tests will fail
 matchbox:
   fhir:
