@@ -43,16 +43,16 @@ hapi:
         url: https://fhir.ch/ig/ch-ips/2.0.1/package.tgz
       # ch-vacd:
       #   name: ch.fhir.ig.ch-vacd
-      #   version: 5.0.0
-      #   url: https://fhir.ch/ig/ch-vacd/5.0.0/package.tgz
+      #   version: 7.0.0
+      #   url: https://fhir.ch/ig/ch-vacd/7.0.0/package.tgz
       # not enough memory ch-allergyintolerance:
       #   name: ch.fhir.ig.ch-allergyintolerance
-      #   version: 3.0.0
-      #   url: https://fhir.ch/ig/ch-allergyintolerance/3.0.0/package.tgz
+      #   version: 3.0.1
+      #   url: https://fhir.ch/ig/ch-allergyintolerance/3.0.1/package.tgz
 #      ch-lab-report:
 #        name: ch.fhir.ig.ch-lab-report
-#        version: 1.0.0       
-#        url: https://fhir.ch/ig/ch-lab-report/package.tgz
+#        version: 2.0.1
+#        url: https://fhir.ch/ig/ch-lab-report/2.0.1/package.tgz
 matchbox:
   fhir:
     context:
